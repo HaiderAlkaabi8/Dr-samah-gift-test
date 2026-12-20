@@ -25,12 +25,43 @@ h1{font-size:21px;color:#637050;margin:0 0 8px}p{line-height:1.9}
 .err{color:#a33b35;font-weight:800;font-size:13px;min-height:22px}
 footer{text-align:center;color:#858b7d;font-size:11px;padding:18px}
 @media(max-width:420px){main{margin:12px auto}.panel{padding:16px}.dialog{padding:20px 14px}}
+
+/* Celebration upgrade */
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#fffdf4 0,#f6f3eb 48%,#e9eee2 100%)}
+main{position:relative;z-index:1}
+.panel{position:relative;overflow:hidden;border:1px solid #d6dfc9;box-shadow:0 18px 55px #53624720}
+.hero-gifts{display:flex;justify-content:center;align-items:end;gap:12px;margin:12px auto 18px;min-height:128px}
+.giftbox{position:relative;width:76px;height:66px;border-radius:8px;background:linear-gradient(135deg,#9aa982,#63794f);box-shadow:0 12px 18px #4c60422b;animation:bob 2.2s ease-in-out infinite}
+.giftbox:nth-child(2){width:94px;height:82px;background:linear-gradient(135deg,#d9bd78,#a88745);animation-delay:.35s}
+.giftbox:nth-child(3){background:linear-gradient(135deg,#d8a7a0,#a96f68);animation-delay:.7s}
+.giftbox:before{content:"";position:absolute;left:calc(50% - 7px);top:0;width:14px;height:100%;background:#fff0c9}
+.giftbox:after{content:"";position:absolute;left:-5px;right:-5px;top:-13px;height:17px;border-radius:7px;background:inherit;box-shadow:0 3px 5px #0002}
+.giftbox i{position:absolute;z-index:1;left:50%;top:-25px;width:28px;height:20px;border:6px solid #f7e8bd;border-radius:50% 50% 0 50%;transform:translateX(-100%) rotate(25deg)}
+.giftbox i:after{content:"";position:absolute;width:28px;height:20px;border:6px solid #f7e8bd;border-radius:50% 50% 50% 0;left:16px;top:-6px;transform:rotate(-45deg)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(2deg)}}
+#celebrationFX{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+.balloon{position:fixed;z-index:0;bottom:-130px;width:44px;height:56px;border-radius:50% 50% 46% 46%;opacity:.72;pointer-events:none;animation:balloonUp 15s linear infinite}
+.balloon:after{content:"";position:absolute;left:20px;top:54px;height:70px;border-left:1px solid #9b9b86}
+.balloon:before{content:"";position:absolute;left:18px;bottom:-5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid currentColor}
+@keyframes balloonUp{0%{transform:translateY(0) rotate(-7deg);opacity:0}10%{opacity:.75}50%{transform:translateY(-55vh) rotate(8deg)}100%{transform:translateY(-120vh) rotate(-9deg);opacity:0}}
+#overlay{background:radial-gradient(circle at 50% 35%,#354331d9,#111a14ed);overflow:hidden}
+.dialog{z-index:2;border:2px solid #e4d7ad;box-shadow:0 0 0 7px #fff3,0 25px 90px #0008;animation:popIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.72) translateY(25px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.confetti{font-size:32px;letter-spacing:7px;filter:drop-shadow(0 4px 7px #c7a85a55);animation:partyPulse 1s ease-in-out infinite alternate}
+@keyframes partyPulse{to{transform:scale(1.12) rotate(2deg);filter:drop-shadow(0 0 12px #e4c66a)}}
+.card{border:2px solid #d5c18c;background:linear-gradient(145deg,#fffdf5,#e9efdf);box-shadow:0 10px 30px #5c70412b;animation:cardGlow 2s ease-in-out infinite alternate}
+@keyframes cardGlow{to{box-shadow:0 0 28px #d8bd6b77,0 10px 30px #5c70412b}}
+.prize{animation:bob 1.7s ease-in-out infinite}
+.giftBtn:hover,.action:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.giftBtn,.action{transition:transform .2s,filter .2s}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
 </style></head>
 <body>
 <header><div class="brand">Dr Samah Store</div><div class="tag">Natural Beauty • Brighter You ♡</div></header>
 <main><section class="panel">
 <h1>🎄 احتفال هدايا سنة 2027 🎁</h1>
-<p>معاينة شكل الاحتفال وتجربة خطوات الهدية قبل موعد الفعالية.</p>
+<p>ليلة مليانة فرح ومفاجآت! افتح هديتك وعيش أجواء الاحتفال 🎆</p><div class="hero-gifts" aria-hidden="true"><div class="giftbox"><i></i></div><div class="giftbox"><i></i></div><div class="giftbox"><i></i></div></div>
 <button class="giftBtn" onclick="phoneStage()">🎁 افتح هديتك</button>
 <div class="controls">
 <button class="giftBtn" onclick="phoneStage()">معاينة نافذة المشاركة</button>
@@ -48,4 +79,17 @@ function phoneStage(){open('<div class="confetti">🎄 ✨ 🎁 ✨ 🎄</div><h
 function winnerStage(){open('<div class="confetti">🎆 🎉 ✨ 🎉 🎆</div><h2 style="color:#59694b">كل عام وأنتم بخير 2027!</h2><p>مبارك! أنت من أول 10 فائزين في Dr Samah Store.</p><div class="card"><div class="prize">🎁</div><div class="title">مرطب شفاه فازلين ستيك الأصلي</div><span class="seq">الفائز رقم 01 من 10</span></div><p>هذه بطاقة فائز تجريبية للمعاينة فقط.</p><button class="action" onclick="claimStage()">استلام الهدية</button>')}
 function claimStage(){open('<div class="confetti">🎁 ✨</div><h2 style="color:#59694b">استلام هديتك</h2><p>أكمل بياناتك حتى نتمكن من التواصل معك بخصوص الهدية.</p><input class="field" placeholder="الاسم الكامل"><input class="field" placeholder="رقم الموبايل" value="07XXXXXXXXX" readonly><input class="field" placeholder="العنوان بالتفصيل"><div class="err" id="err"></div><button class="action" onclick="document.getElementById(\'err\').textContent=\'تمت معاينة إرسال البيانات فقط — لم يتم حفظ أي شيء.\'">إرسال بيانات استلام الهدية</button>')}
 function fullStage(){open('<div class="confetti">🎉 🎉 🎉</div><h2 style="color:#59694b">اكتمل عدد الفائزين</h2><div class="card"><div class="prize">🏆</div><div class="title">الخانات العشر ممتلئة</div><span class="seq">10 من 10</span></div><p>اكتمل عدد الفائزين العشرة. شكراً لمشاركتك!</p><button class="action secondary" onclick="closePreview()">إغلاق</button>')}
+
+/* Full-screen fireworks and sparkling confetti */
+(()=>{const c=document.getElementById('celebrationFX');if(!c)return;const ctx=c.getContext('2d');let w,h,parts=[],rockets=[],last=0;
+function size(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}
+addEventListener('resize',size);size();
+function burst(x,y){const hue=Math.random()*360;for(let i=0;i<65;i++){const a=Math.PI*2*i/65,sp=1.1+Math.random()*4.2;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:55+Math.random()*30,max:85,hue,size:1+Math.random()*2.6})}}
+function launch(){rockets.push({x:Math.random()*w,y:h+8,tx:w*(.15+Math.random()*.7),ty:h*(.12+Math.random()*.43,vy:-(7+Math.random()*3)})}
+function frame(t){ctx.clearRect(0,0,w,h);if(t-last>850){launch();last=t}
+rockets.forEach((r,i)=>{r.x+=(r.tx-r.x)*.035;r.y+=r.vy;r.vy+=.12;ctx.fillStyle='#fff2b7';ctx.shadowBlur=12;ctx.shadowColor='#ffe9a3';ctx.beginPath();ctx.arc(r.x,r.y,3,0,Math.PI*2);ctx.fill();if(r.y<=r.ty||r.vy>0){burst(r.x,r.y);rockets.splice(i,1)}});ctx.shadowBlur=0;
+parts=parts.filter(p=>p.life-->0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle='hsl('+p.hue+' 90% 68%)';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const oldOpen=window.open;window.open=function(html){oldOpen(html);burst(w*.5,h*.22);burst(w*.2,h*.35);burst(w*.8,h*.35)};
+})();
 </script></body></html>
