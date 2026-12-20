@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة احتفال هدايا 2027 - Dr Samah</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#3b3e3b;font-family:Cairo,Tahoma,sans-serif;min-height:100vh}
+header{background:#fffdf8;border-bottom:1px solid #e1e5d8;padding:16px;text-align:center;position:sticky;top:0;z-index:3}
+.brand{font-weight:900;color:#59694b;font-size:20px}.tag{font-size:12px;color:#7a826e}
+main{max-width:620px;margin:22px auto;padding:14px}
+.panel{background:#fffdf8;border:1px solid #dfe4d6;border-radius:20px;padding:20px;box-shadow:0 8px 25px #343a3212;text-align:center}
+h1{font-size:21px;color:#637050;margin:0 0 8px}p{line-height:1.9}
+.giftBtn,.action{border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#87966f,#5d704b);color:white;font:900 14px Cairo;cursor:pointer;box-shadow:0 4px 13px #63705025;margin:5px}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.note{font-size:12px;color:#747b6c;background:#f1f2eb;padding:10px;border-radius:12px}
+#overlay{position:fixed;inset:0;z-index:10;background:#1c231d99;backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:15px}
+#overlay.hide{display:none}.dialog{position:relative;width:min(430px,100%);max-height:90dvh;overflow:auto;background:#fcfaf6;border:1px solid #e1e5d8;border-radius:24px;padding:22px 18px 20px;box-shadow:0 18px 55px #18200f45;text-align:center}
+.close{position:absolute;left:12px;top:12px;border:0;border-radius:50%;width:34px;height:34px;background:#eeeee6;color:#59694b;font-size:20px}
+.confetti{font-size:26px;letter-spacing:5px;animation:float 1.8s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-6px)}}
+.field{width:100%;border:1px solid #d9dfcf;border-radius:12px;background:white;padding:12px;margin:8px 0;font:700 14px Cairo}
+.action{width:100%;min-height:44px}.secondary{background:#ecefe6;color:#536247;box-shadow:none}
+.card{margin:13px auto;padding:17px 15px;border-radius:19px;border:1px solid #d9dfcf;background:linear-gradient(145deg,#f7f7ef,#e9eee1);max-width:300px}
+.prize{font-size:65px}.title{font-size:17px;font-weight:900;color:#46553b}.seq{display:inline-block;margin-top:8px;padding:5px 13px;border-radius:999px;background:#71845d;color:white;font-size:12px;font-weight:900}
+.err{color:#a33b35;font-weight:800;font-size:13px;min-height:22px}
+footer{text-align:center;color:#858b7d;font-size:11px;padding:18px}
+@media(max-width:420px){main{margin:12px auto}.panel{padding:16px}.dialog{padding:20px 14px}}
+</style></head>
+<body>
+<header><div class="brand">Dr Samah Store</div><div class="tag">Natural Beauty • Brighter You ♡</div></header>
+<main><section class="panel">
+<h1>🎄 احتفال هدايا سنة 2027 🎁</h1>
+<p>معاينة شكل الاحتفال وتجربة خطوات الهدية قبل موعد الفعالية.</p>
+<button class="giftBtn" onclick="phoneStage()">🎁 افتح هديتك</button>
+<div class="controls">
+<button class="giftBtn" onclick="phoneStage()">معاينة نافذة المشاركة</button>
+<button class="giftBtn" onclick="winnerStage()">معاينة الفائز والهدية</button>
+<button class="giftBtn" onclick="claimStage()">معاينة استلام الهدية</button>
+<button class="giftBtn" onclick="fullStage()">معاينة امتلاء 10 خانات</button>
+</div>
+<p class="note">هذه صفحة معاينة مرئية مستقلة: لا تتصل بـ Firebase، ولا تسجل أرقام هواتف أو حجوزات، ولا تغيّر موعد المسابقة أو الموقع الأصلي.</p>
+</section></main><footer>Dr Samah Store • معاينة اختبارية فقط</footer>
+<div id="overlay" class="hide" onclick="if(event.target===this)closePreview()"><div class="dialog"><button class="close" onclick="closePreview()">×</button><div id="content"></div></div></div>
+<script>
+function open(html){document.getElementById('content').innerHTML=html;document.getElementById('overlay').classList.remove('hide')}
+function closePreview(){document.getElementById('overlay').classList.add('hide')}
+function phoneStage(){open('<div class="confetti">🎄 ✨ 🎁 ✨ 🎄</div><h2 style="color:#59694b">هدية سنة 2027 بانتظارك!</h2><p>قبل فتح الهدية، أدخل رقم موبايلك حتى نضمن أن لكل شخص فرصة واحدة فقط، وأن عدد الفائزين لا يتجاوز 10.</p><input class="field" placeholder="07xxxxxxxxx" inputmode="tel"><div class="err" id="err"></div><button class="action" onclick="winnerStage()">افتح هديتي 🎁</button><p style="font-size:10px">في المعاينة لا يتم إرسال الرقم أو حفظه.</p>')}
+function winnerStage(){open('<div class="confetti">🎆 🎉 ✨ 🎉 🎆</div><h2 style="color:#59694b">كل عام وأنتم بخير 2027!</h2><p>مبارك! أنت من أول 10 فائزين في Dr Samah Store.</p><div class="card"><div class="prize">🎁</div><div class="title">مرطب شفاه فازلين ستيك الأصلي</div><span class="seq">الفائز رقم 01 من 10</span></div><p>هذه بطاقة فائز تجريبية للمعاينة فقط.</p><button class="action" onclick="claimStage()">استلام الهدية</button>')}
+function claimStage(){open('<div class="confetti">🎁 ✨</div><h2 style="color:#59694b">استلام هديتك</h2><p>أكمل بياناتك حتى نتمكن من التواصل معك بخصوص الهدية.</p><input class="field" placeholder="الاسم الكامل"><input class="field" placeholder="رقم الموبايل" value="07XXXXXXXXX" readonly><input class="field" placeholder="العنوان بالتفصيل"><div class="err" id="err"></div><button class="action" onclick="document.getElementById(\'err\').textContent=\'تمت معاينة إرسال البيانات فقط — لم يتم حفظ أي شيء.\'">إرسال بيانات استلام الهدية</button>')}
+function fullStage(){open('<div class="confetti">🎉 🎉 🎉</div><h2 style="color:#59694b">اكتمل عدد الفائزين</h2><div class="card"><div class="prize">🏆</div><div class="title">الخانات العشر ممتلئة</div><span class="seq">10 من 10</span></div><p>اكتمل عدد الفائزين العشرة. شكراً لمشاركتك!</p><button class="action secondary" onclick="closePreview()">إغلاق</button>')}
+</script></body></html>
