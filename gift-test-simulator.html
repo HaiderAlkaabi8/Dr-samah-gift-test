@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكي اختبار هدايا Dr Samah</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#343a32;background:#f6f3eb}
+body{max-width:760px;margin:24px auto;padding:16px;line-height:1.8}
+main{background:#fffdf8;border:1px solid #dfe4d6;border-radius:18px;padding:20px;box-shadow:0 8px 25px #343a3212}
+h1{font-size:22px;color:#637050;margin-top:0}
+p{margin:8px 0}
+label{display:block;font-weight:bold;margin-top:12px}
+input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd2c1;border-radius:10px;font-size:16px;margin-top:5px}
+button{border:0;border-radius:10px;padding:12px 16px;margin:8px 4px 0 0;background:#71805f;color:white;font-weight:bold;font-size:15px}
+button.danger{background:#a64d45}button:disabled{opacity:.5}
+#status{white-space:pre-wrap;background:#f1f2eb;border-radius:10px;padding:12px;margin-top:16px;min-height:54px}
+.small{font-size:13px;color:#62695d}
+.warning{border-right:4px solid #b88942;padding:8px 12px;background:#fbf5e8}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكي اختبار هدايا Dr Samah Store</h1>
+<p class="warning"><strong>مساحة اختبار منفصلة فقط.</strong> هذه الصفحة تستخدم حصراً giftTestSlots وgiftTestClaims وgiftTestPhoneKeys. لا تقرأ ولا تكتب ولا تحذف حجوزات المسابقة الرسمية.</p>
+<p class="small">المشروع: samah-pharmacy-49b0f — يتطلب تسجيل دخول حساب المدير. بيانات الاختبار اصطناعية بالكامل ولا تحتوي أرقام هواتف أو عناوين حقيقية.</p>
+<section id="login">
+<label>بريد حساب المدير</label><input id="email" type="email" autocomplete="username" value="www.haidoree1234@gmail.com">
+<label>كلمة مرور المدير</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">دخول المدير</button>
+</section>
+<section id="panel" class="hidden">
+<p id="who"></p>
+<button id="runBtn">إنشاء 10 حجوزات اختبار والتحقق من امتلاء الخانات</button>
+<button id="cleanBtn" class="danger">حذف سجلات الاختبار فقط</button>
+<button id="logoutBtn">تسجيل الخروج</button>
+</section>
+<div id="status">بانتظار تسجيل دخول المدير.</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+var config={
+ apiKey:"AIzaSyC60cIZSHMjNenhWOSKpafpnKuZtMBIBcw",
+ authDomain:"samah-pharmacy-49b0f.firebaseapp.com",
+ projectId:"samah-pharmacy-49b0f",
+ storageBucket:"samah-pharmacy-49b0f.firebasestorage.app",
+ messagingSenderId:"241974118961",
+ appId:"1:241974118961:web:b6cc70ea5ff0b8f47e6310"
+};
+var ADMIN="www.haidoree1234@gmail.com";
+var app=firebase.apps.length?firebase.app():firebase.initializeApp(config);
+var auth=firebase.auth(),db=firebase.firestore();
+var base=db.collection("stores").doc("dr_samah_store");
+var slots=base.collection("giftTestSlots");
+var claims=base.collection("giftTestClaims");
+var phones=base.collection("giftTestPhoneKeys");
+var $=function(id){return document.getElementById(id);};
+function status(s){$("status").textContent=s;}
+function ids(){var a=[];for(var i=1;i<=10;i++){var n=String(i).padStart(2,"0");a.push({n:n,uid:"TEST-UID-"+n,phone:"TEST-PHONE-"+n});}return a;}
+function setBusy(v){$("runBtn").disabled=v;$("cleanBtn").disabled=v;$("loginBtn").disabled=v;}
+async function login(){
+ var email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ if(email!==ADMIN){status("هذا البريد ليس بريد المدير المسموح.");return;}
+ setBusy(true);
+ try{
+  await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+  var cred=await auth.signInWithEmailAndPassword(email,password);
+  if(!cred.user||!cred.user.email||cred.user.email.toLowerCase()!==ADMIN){await auth.signOut();throw new Error("الحساب ليس حساب المدير.");}
+  $("login").classList.add("hidden");$("panel").classList.remove("hidden");
+  $("who").textContent="تم التحقق من حساب المدير: "+cred.user.email;
+  status("تم تسجيل الدخول. لم تُنشأ أي وثيقة بعد.");
+ }catch(e){status("تعذر الدخول: "+(e.message||e));}
+ finally{setBusy(false);}
+}
+async function run(){
+ if(!auth.currentUser||auth.currentUser.email.toLowerCase()!==ADMIN){status("سجّل الدخول بحساب المدير أولاً.");return;}
+ setBusy(true);
+ try{
+  var list=ids();
+  var refs=[];
+  list.forEach(function(x){refs.push(slots.doc(x.n),claims.doc(x.uid),phones.doc(x.phone));});
+  var existing=await Promise.all(refs.map(function(r){return r.get();}));
+  if(existing.some(function(s){return s.exists;})){
+    throw new Error("توجد سجلات اختبار سابقة. اضغط حذف سجلات الاختبار فقط ثم أعد الفحص.");
+  }
+  var batch=db.batch();
+  var prizes=[
+   {id:"vaseline-original",name:"مرطب شفاه فازلين ستيك الأصلي"},
+   {id:"vaseline-rosy",name:"مرطب شفاه فازلين ستيك روزي ليبس"},
+   {id:"ya-jelly",name:"مرطب شفاه يا جل لي"}
+  ];
+  list.forEach(function(x,i){
+   var p=prizes[i%prizes.length],now=firebase.firestore.FieldValue.serverTimestamp();
+   batch.set(slots.doc(x.n),{testOnly:true,uid:x.uid,slot:x.n,prizeId:p.id,prizeName:p.name,claimedAt:now});
+   batch.set(claims.doc(x.uid),{testOnly:true,uid:x.uid,phone:x.phone,phoneHash:"TEST-HASH-"+x.n,slot:x.n,prizeId:p.id,prizeName:p.name,status:"reserved",name:"",address:"",claimedAt:now,submittedAt:null});
+   batch.set(phones.doc(x.phone),{testOnly:true,uid:x.uid,phone:x.phone,slot:x.n,claimedAt:now});
+  });
+  await batch.commit();
+  var snap=await slots.get();
+  var count=snap.size;
+  status("نجاح إنشاء سجلات الاختبار: "+list.length+" حجوزات، "+(list.length*3)+" وثيقة اختبار (10 خانات + 10 مطالبات + 10 مفاتيح).\\nعدد الخانات المقروء: "+count+"/10.\\nالنتيجة: تم التحقق من امتلاء الخانات العشر فقط. لم تُرسل محاولة حجز فعلية برقم 11، لذلك لم يتم اختبار رفضها من قواعد Firebase.\\n\\nكل السجلات تحمل testOnly:true وموجودة في مجموعات الاختبار فقط. احذفها بزر الحذف بعد توثيق النتيجة.");
+ }catch(e){status("فشل الاختبار: "+(e.message||e)+"\\nلم يتم لمس مجموعات المسابقة الرسمية.");}
+ finally{setBusy(false);}
+}
+async function clean(){
+ if(!auth.currentUser||auth.currentUser.email.toLowerCase()!==ADMIN){status("سجّل الدخول بحساب المدير أولاً.");return;}
+ if(!confirm("تأكيد حذف وثائق الاختبار ذات المعرّفات TEST المحددة فقط؟ لن تُلمس المجموعات الرسمية."))return;
+ setBusy(true);
+ try{
+  var batch=db.batch();
+  ids().forEach(function(x){batch.delete(slots.doc(x.n));batch.delete(claims.doc(x.uid));batch.delete(phones.doc(x.phone));});
+  await batch.commit();
+  var checks=await Promise.all([slots.get(),claims.get(),phones.get()]);
+  var remaining=checks.reduce(function(n,s){return n+s.size;},0);
+  status(remaining===0?"تم تنظيف مجموعات الاختبار الثلاث. المتبقي: 0 وثيقة.
+المجموعات الرسمية لم تُلمس.":"تم تنفيذ الحذف، لكن بقيت "+remaining+" وثيقة في مجموعات الاختبار؛ راجعها قبل إنهاء الاختبار.");
+ }catch(e){status("تعذر تنظيف بيانات الاختبار: "+(e.message||e));}
+ finally{setBusy(false);}
+}
+$("loginBtn").addEventListener("click",login);
+$("runBtn").addEventListener("click",run);
+$("cleanBtn").addEventListener("click",clean);
+$("logoutBtn").addEventListener("click",async function(){await auth.signOut();$("panel").classList.add("hidden");$("login").classList.remove("hidden");status("تم تسجيل الخروج.");});
+auth.onAuthStateChanged(function(user){
+ if(user&&user.email&&user.email.toLowerCase()===ADMIN){$("login").classList.add("hidden");$("panel").classList.remove("hidden");$("who").textContent="حساب المدير: "+user.email;}
+});
+})();
+</script>
+</body>
+</html>
