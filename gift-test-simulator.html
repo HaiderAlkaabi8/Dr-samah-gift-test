@@ -117,8 +117,7 @@ async function clean(){
   await batch.commit();
   var checks=await Promise.all([slots.get(),claims.get(),phones.get()]);
   var remaining=checks.reduce(function(n,s){return n+s.size;},0);
-  status(remaining===0?"تم تنظيف مجموعات الاختبار الثلاث. المتبقي: 0 وثيقة.
-المجموعات الرسمية لم تُلمس.":"تم تنفيذ الحذف، لكن بقيت "+remaining+" وثيقة في مجموعات الاختبار؛ راجعها قبل إنهاء الاختبار.");
+  status(remaining===0?"تم تنظيف مجموعات الاختبار الثلاث. المتبقي: 0 وثيقة.\\nالمجموعات الرسمية لم تُلمس.":"تم تنفيذ الحذف، لكن بقيت "+remaining+" وثيقة في مجموعات الاختبار؛ راجعها قبل إنهاء الاختبار.");
  }catch(e){status("تعذر تنظيف بيانات الاختبار: "+(e.message||e));}
  finally{setBusy(false);}
 }
