@@ -85,7 +85,7 @@ function fullStage(){open('<div class="confetti">🎉 🎉 🎉</div><h2 style="
 function size(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}
 addEventListener('resize',size);size();
 function burst(x,y){const hue=Math.random()*360;for(let i=0;i<65;i++){const a=Math.PI*2*i/65,sp=1.1+Math.random()*4.2;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:55+Math.random()*30,max:85,hue,size:1+Math.random()*2.6})}}
-function launch(){rockets.push({x:Math.random()*w,y:h+8,tx:w*(.15+Math.random()*.7),ty:h*(.12+Math.random()*.43,vy:-(7+Math.random()*3)})}
+function launch(){rockets.push({x:Math.random()*w,y:h+8,tx:w*(.15+Math.random()*.7),ty:h*(.12+Math.random()*.43),vy:-(7+Math.random()*3)})}
 function frame(t){ctx.clearRect(0,0,w,h);if(t-last>850){launch();last=t}
 rockets.forEach((r,i)=>{r.x+=(r.tx-r.x)*.035;r.y+=r.vy;r.vy+=.12;ctx.fillStyle='#fff2b7';ctx.shadowBlur=12;ctx.shadowColor='#ffe9a3';ctx.beginPath();ctx.arc(r.x,r.y,3,0,Math.PI*2);ctx.fill();if(r.y<=r.ty||r.vy>0){burst(r.x,r.y);rockets.splice(i,1)}});ctx.shadowBlur=0;
 parts=parts.filter(p=>p.life-->0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle='hsl('+p.hue+' 90% 68%)';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(frame)}
