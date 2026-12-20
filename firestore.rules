@@ -1,0 +1,359 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.get('email', '') == 'www.haidoree1234@gmail.com';
+    }
+
+    function ownsConversation(customerUid) {
+      return signedIn() && request.auth.uid == customerUid;
+    }
+
+    function validProduct(data) {
+      return data.keys().hasOnly([
+          'id', 'name', 'price', 'cat', 'subCat', 'img',
+          'desc', 'stock', 'featured', 'unavailable', 'sortOrder'
+        ])
+        && data.id is string
+        && data.id.size() > 0
+        && data.id.size() <= 200
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 200
+        && data.price is number
+        && data.price >= 0
+        && data.cat is string
+        && data.cat.size() <= 120
+        && data.subCat is string
+        && data.subCat.size() <= 120
+        && data.img is string
+        && data.img.size() <= 750000
+        && data.desc is string
+        && data.desc.size() <= 3000
+        && data.stock is int
+        && data.stock >= 0
+        && data.featured is bool
+        && data.unavailable is bool
+        && data.sortOrder is number;
+    }
+
+    function validTextOrImage(data) {
+      return data.text is string
+        && data.text.size() <= 4000
+        && data.image is string
+        && data.image.size() <= 700000
+        && (
+          data.text.size() > 0
+          || data.image.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        )
+        && (
+          data.image.size() == 0
+          || data.image.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    match /stores/{storeId} {
+      // كل منتج محفوظ بوثيقة مستقلة لتجنب حد حجم وثيقة المتجر الواحدة
+      match /products/{productId} {
+        allow read: if signedIn() && storeId == 'dr_samah_store';
+        allow create: if isAdmin()
+          && storeId == 'dr_samah_store'
+          && validProduct(request.resource.data);
+        // Product changes are restricted to the manager only.
+        allow update: if isAdmin()
+          && storeId == 'dr_samah_store'
+          && validProduct(request.resource.data);
+        allow delete: if isAdmin() && storeId == 'dr_samah_store';
+      }
+
+      // صلاحيات وثيقة المتجر الأصلية — تبقى كما هي
+      allow read: if signedIn() && storeId == 'dr_samah_store';
+      allow create, update, delete: if isAdmin()
+        && storeId == 'dr_samah_store';
+
+
+      // New Year 2027 gift event: open for 24 hours in Iraq time.
+      function giftWindowOpen() {
+        return request.time >= timestamp.date(2026, 12, 19) + duration.value(21, 'h')
+          && request.time < timestamp.date(2026, 12, 20) + duration.value(21, 'h');
+      }
+
+      match /giftSlots/{slotId} {
+        allow read: if signedIn() && storeId == 'dr_samah_store';
+        allow create: if signedIn()
+          && storeId == 'dr_samah_store'
+          && giftWindowOpen()
+          && slotId.matches('^(0[1-9]|10)$')
+          && !exists(/databases/$(database)/documents/stores/$(storeId)/giftSlots/$(slotId))
+          && request.resource.data.keys().hasOnly(['uid','slot','prizeId','prizeName','claimedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.slot == slotId
+          && request.resource.data.prizeId in ['vaseline-original','vaseline-rosy','ya-jelly']
+          && request.resource.data.prizeName is string
+          && request.resource.data.claimedAt == request.time
+          && getAfter(/databases/$(database)/documents/stores/$(storeId)/giftClaims/$(request.auth.uid)).data.slot == slotId;
+        allow update, delete: if false;
+      }
+
+      match /giftClaims/{customerUid} {
+        allow read: if isAdmin() && storeId == 'dr_samah_store';
+        allow read: if storeId == 'dr_samah_store' && signedIn() && request.auth.uid == customerUid;
+        allow create: if storeId == 'dr_samah_store'
+          && signedIn()
+          && giftWindowOpen()
+          && request.auth.uid == customerUid
+          && request.resource.data.keys().hasOnly([
+            'uid','phone','phoneHash','slot','prizeId','prizeName',
+            'status','name','address','claimedAt','submittedAt'
+          ])
+          && request.resource.data.uid == customerUid
+          && request.resource.data.phone is string
+          && request.resource.data.phone.matches('^9647[0-9]{9}$')
+          && request.resource.data.phoneHash is string
+          && request.resource.data.phoneHash.matches('^[a-f0-9]{64}$')
+          && request.resource.data.slot.matches('^(0[1-9]|10)$')
+          && request.resource.data.prizeId in ['vaseline-original','vaseline-rosy','ya-jelly']
+          && request.resource.data.prizeName is string
+          && request.resource.data.status == 'reserved'
+          && request.resource.data.name == ''
+          && request.resource.data.address == ''
+          && request.resource.data.claimedAt == request.time
+          && request.resource.data.submittedAt == null
+          && getAfter(/databases/$(database)/documents/stores/$(storeId)/giftSlots/$(request.resource.data.slot)).data.uid == customerUid
+          && getAfter(/databases/$(database)/documents/stores/$(storeId)/giftPhoneKeys/$(request.resource.data.phone)).data.uid == customerUid;
+        allow update: if storeId == 'dr_samah_store'
+          && signedIn()
+          && request.auth.uid == customerUid
+          && giftWindowOpen()
+          && resource.data.status == 'reserved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','address','status','submittedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.address is string
+          && request.resource.data.address.size() > 0
+          && request.resource.data.address.size() <= 300
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.submittedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /giftPhoneKeys/{phoneKey} {
+        allow get: if isAdmin() && storeId == 'dr_samah_store';
+        allow get: if storeId == 'dr_samah_store' && signedIn()
+          && !exists(/databases/$(database)/documents/stores/$(storeId)/giftPhoneKeys/$(phoneKey));
+        allow get: if storeId == 'dr_samah_store' && signedIn()
+          && resource.data.uid == request.auth.uid;
+        allow list: if isAdmin() && storeId == 'dr_samah_store';
+        allow create: if storeId == 'dr_samah_store'
+          && signedIn()
+          && giftWindowOpen()
+          && !exists(/databases/$(database)/documents/stores/$(storeId)/giftPhoneKeys/$(phoneKey))
+          && request.resource.data.keys().hasOnly(['uid','phone','slot','claimedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.phone is string
+          && request.resource.data.phone == phoneKey
+          && request.resource.data.phone.matches('^9647[0-9]{9}$')
+          && request.resource.data.slot.matches('^(0[1-9]|10)$')
+          && request.resource.data.claimedAt == request.time
+          && getAfter(/databases/$(database)/documents/stores/$(storeId)/giftClaims/$(request.auth.uid)).data.phone == phoneKey;
+        allow update, delete: if false;
+      }
+
+      // المسار القديم محفوظ بصلاحياته الأصلية حتى لا تتعطل الرسائل الحالية
+      match /messages/{messageId} {
+        allow create: if signedIn() && storeId == 'dr_samah_store';
+        allow read, update, delete: if isAdmin()
+          && storeId == 'dr_samah_store';
+      }
+
+      // ملف حساب الزبون — كلمة المرور لا تُخزّن في Firestore
+      match /customers/{customerUid} {
+        allow read: if storeId == 'dr_samah_store'
+          && (isAdmin() || ownsConversation(customerUid));
+
+        allow create: if storeId == 'dr_samah_store'
+          && ownsConversation(customerUid)
+          && request.resource.data.uid == customerUid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.phone is string
+          && request.resource.data.phone.matches('^9647[0-9]{9}$')
+          && request.resource.data.addr is string
+          && request.resource.data.addr.size() <= 300
+          && request.resource.data.keys().hasOnly([
+            'uid', 'name', 'phone', 'addr', 'createdAt', 'updatedAt'
+          ]);
+
+        allow update: if storeId == 'dr_samah_store'
+          && ownsConversation(customerUid)
+          && request.resource.data.uid == customerUid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.addr is string
+          && request.resource.data.addr.size() <= 300
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['name', 'addr', 'updatedAt']);
+
+        allow delete: if false;
+      }
+
+      // محادثة مستقلة لكل UID
+      match /conversations/{customerUid} {
+        allow read: if storeId == 'dr_samah_store'
+          && (isAdmin() || ownsConversation(customerUid));
+
+        allow create: if storeId == 'dr_samah_store'
+          && request.resource.data.customerUid == customerUid
+          && request.resource.data.customerName is string
+          && request.resource.data.customerName.size() <= 100
+          && request.resource.data.customerPhone is string
+          && request.resource.data.customerPhone.matches('^9647[0-9]{9}$')
+          && request.resource.data.customerAddr is string
+          && request.resource.data.customerAddr.size() <= 300
+          && request.resource.data.lastMessage is string
+          && request.resource.data.lastMessage.size() <= 180
+          && request.resource.data.lastMessageAt is number
+          && request.resource.data.lastSenderRole == 'customer'
+          && request.resource.data.adminUnread == true
+          && request.resource.data.customerUnread == false
+          && request.resource.data.keys().hasOnly([
+            'customerUid', 'customerName', 'customerPhone', 'customerAddr',
+            'lastMessage', 'lastMessageAt', 'lastSenderRole',
+            'adminUnread', 'customerUnread', 'status'
+          ])
+          && request.resource.data.status == 'open'
+          && (ownsConversation(customerUid) || isAdmin());
+
+        allow update: if storeId == 'dr_samah_store'
+          && (
+            (
+              isAdmin()
+              && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly([
+                  'lastMessage', 'lastMessageAt', 'lastSenderRole',
+                  'adminUnread', 'customerUnread', 'status', 'closedAt'
+                ])
+              && request.resource.data.lastMessage is string
+              && request.resource.data.lastMessage.size() <= 180
+              && request.resource.data.lastMessageAt is number
+              && request.resource.data.lastSenderRole in ['customer', 'admin']
+              && request.resource.data.adminUnread is bool
+              && request.resource.data.customerUnread is bool
+              && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['status'])
+                || request.resource.data.status == 'closed')
+            )
+            ||
+            (
+              ownsConversation(customerUid)
+              && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly(['customerUnread'])
+              && request.resource.data.customerUnread == false
+            )
+            ||
+            (
+              ownsConversation(customerUid)
+              && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly([
+                  'lastMessage', 'lastMessageAt', 'lastSenderRole',
+                  'adminUnread', 'customerUnread'
+                ])
+              && request.resource.data.lastMessage is string
+              && request.resource.data.lastMessage.size() <= 180
+              && request.resource.data.lastMessageAt is number
+              && request.resource.data.lastSenderRole == 'customer'
+              && request.resource.data.adminUnread == true
+              && request.resource.data.customerUnread == false
+              && (!('status' in resource.data) || resource.data.status != 'closed')
+            )
+          );
+
+        allow delete: if isAdmin();
+
+        match /messages/{messageId} {
+          allow read: if storeId == 'dr_samah_store'
+            && (isAdmin() || ownsConversation(customerUid));
+
+          // الزبون يضيف رسائله فقط إلى محادثته المفتوحة
+          allow create: if storeId == 'dr_samah_store'
+            && ownsConversation(customerUid)
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.senderRole == 'customer'
+            && getAfter(/databases/$(database)/documents/stores/$(storeId)/conversations/$(customerUid)).data.status == 'open'
+            && request.resource.data.keys().hasOnly([
+              'senderUid', 'senderRole', 'name', 'phone', 'addr',
+              'text', 'image', 'createdAt', 'date'
+            ])
+            && request.resource.data.name is string
+            && request.resource.data.name.size() <= 100
+            && request.resource.data.phone is string
+            && request.resource.data.phone.matches('^9647[0-9]{9}$')
+            && request.resource.data.addr is string
+            && request.resource.data.addr.size() <= 300
+            && request.resource.data.createdAt is number
+            && request.resource.data.date is string
+            && request.resource.data.date.size() <= 80
+            && validTextOrImage(request.resource.data);
+
+          // المدير يضيف ردوده أو ينقل رسالة قديمة بعد التحقق اليدوي
+          allow create: if storeId == 'dr_samah_store'
+            && isAdmin()
+            && getAfter(/databases/$(database)/documents/stores/$(storeId)/conversations/$(customerUid)).data.get('status', 'open') != 'closed'
+            && (
+              (
+                request.resource.data.senderUid == request.auth.uid
+                && request.resource.data.senderRole == 'admin'
+                && request.resource.data.keys().hasOnly([
+                  'senderUid', 'senderRole', 'text', 'image', 'createdAt', 'date'
+                ])
+              )
+              ||
+              (
+                request.resource.data.senderUid == customerUid
+                && request.resource.data.senderRole == 'customer'
+                && request.resource.data.migratedFrom is string
+                && request.resource.data.migratedFrom.size() <= 200
+                && request.resource.data.name is string
+                && request.resource.data.name.size() <= 100
+                && request.resource.data.phone is string
+                && request.resource.data.phone.matches('^9647[0-9]{9}$')
+                && request.resource.data.addr is string
+                && request.resource.data.addr.size() <= 300
+                && request.resource.data.keys().hasOnly([
+                  'senderUid', 'senderRole', 'name', 'phone', 'addr',
+                  'text', 'image', 'createdAt', 'date', 'migratedFrom'
+                ])
+              )
+            )
+            && request.resource.data.createdAt is number
+            && request.resource.data.date is string
+            && request.resource.data.date.size() <= 80
+            && validTextOrImage(request.resource.data);
+
+          // المدير يستطيع تعديل نص/صورة رسالة الزبون الواردة فقط
+          allow update: if storeId == 'dr_samah_store'
+            && isAdmin()
+            && resource.data.senderRole == 'customer'
+            && resource.data.senderUid == customerUid
+            && request.resource.data.senderRole == 'customer'
+            && request.resource.data.senderUid == customerUid
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'text', 'image', 'editedAt', 'editedBy'
+              ])
+            && request.resource.data.editedBy == request.auth.uid
+            && request.resource.data.editedAt is number
+            && validTextOrImage(request.resource.data);
+
+          allow delete: if isAdmin();
+        }
+      }
+    }
+  }
+}
