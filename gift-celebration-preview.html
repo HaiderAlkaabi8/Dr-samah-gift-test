@@ -29,6 +29,11 @@ footer{text-align:center;color:#858b7d;font-size:11px;padding:18px}
 /* Celebration upgrade */
 body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#fffdf4 0,#f6f3eb 48%,#e9eee2 100%)}
 main{position:relative;z-index:1}
+#celebrationFX{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+header,main,footer{position:relative;z-index:2}
+.balloon{position:fixed;z-index:1;bottom:-130px;width:44px;height:56px;border-radius:50% 50% 46% 46%;opacity:.72;pointer-events:none;animation:balloonUp 15s linear infinite}
+.balloon:after{content:"";position:absolute;left:20px;top:54px;height:70px;border-left:1px solid #9b9b86}
+@keyframes balloonUp{0%{transform:translateY(0) rotate(-7deg);opacity:0}10%{opacity:.75}50%{transform:translateY(-55vh) rotate(8deg)}100%{transform:translateY(-120vh) rotate(-9deg);opacity:0}}
 .panel{position:relative;overflow:hidden;border:1px solid #d6dfc9;box-shadow:0 18px 55px #53624720}
 .hero-gifts{display:flex;justify-content:center;align-items:end;gap:12px;margin:12px auto 18px;min-height:128px}
 .giftbox{position:relative;width:76px;height:66px;border-radius:8px;background:linear-gradient(135deg,#9aa982,#63794f);box-shadow:0 12px 18px #4c60422b;animation:bob 2.2s ease-in-out infinite}
@@ -71,6 +76,8 @@ main{position:relative;z-index:1}
 </div>
 <p class="note">هذه صفحة معاينة مرئية مستقلة: لا تتصل بـ Firebase، ولا تسجل أرقام هواتف أو حجوزات، ولا تغيّر موعد المسابقة أو الموقع الأصلي.</p>
 </section></main><footer>Dr Samah Store • معاينة اختبارية فقط</footer>
+<canvas id="celebrationFX" aria-hidden="true"></canvas>
+<div class="balloon" style="left:5%;background:#d6a4a0;color:#d6a4a0"></div><div class="balloon" style="left:22%;background:#d9c17e;color:#d9c17e;animation-delay:4s"></div><div class="balloon" style="right:8%;background:#8da27a;color:#8da27a;animation-delay:2s"></div><div class="balloon" style="right:25%;background:#c6b2cf;color:#c6b2cf;animation-delay:7s"></div>
 <div id="overlay" class="hide" onclick="if(event.target===this)closePreview()"><div class="dialog"><button class="close" onclick="closePreview()">×</button><div id="content"></div></div></div>
 <script>
 function open(html){document.getElementById('content').innerHTML=html;document.getElementById('overlay').classList.remove('hide')}
