@@ -6682,7 +6682,7 @@ window.handleAndroidBack = function () {
     return Array.from(new Uint8Array(digest)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
   }
   function giftRefs(){
-    var base=db.collection(STORE_DOC_PATH);
+    var base=db.doc(STORE_DOC_PATH);
     return {slots:base.collection(GIFT_COLLECTIONS.slots),claims:base.collection(GIFT_COLLECTIONS.claims),phones:base.collection(GIFT_COLLECTIONS.phones)};
   }
   function giftEnsureModal(){
